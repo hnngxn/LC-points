@@ -21,6 +21,8 @@ public interface StaffInfoRepository extends JpaRepository<StaffInfo, Long> {
     /** @param minimumPoints inclusive eligibility threshold
      * @return qualifying staff ordered by balance descending then ID */
     List<StaffInfo> findByCurrentPointsGreaterThanEqualOrderByCurrentPointsDescIdAsc(Integer minimumPoints);
+    List<StaffInfo> findByActiveTrue(org.springframework.data.domain.Sort sort);
+    List<StaffInfo> findByActiveFalse(org.springframework.data.domain.Sort sort);
 
     /** @param id staff identifier
      * @return staff row locked before changing its point balance */

@@ -23,6 +23,18 @@ public class SemesterResetForm {
     }
 
     /**
+     * @return ids of staff marked "Not continuing", who get archived after the reset saves
+     */
+    public java.util.List<Long> notContinuingIds() {
+        if (choices == null) {
+            return java.util.List.of();
+        }
+        return choices.entrySet().stream()
+                .filter(entry -> entry.getValue() == Choice.NOT_CONTINUING)
+                .map(java.util.Map.Entry::getKey).toList();
+    }
+
+    /**
      * Converts explicit continuing choices to the existing transactional reset contract.
      * @return reset request excluding staff marked not continuing
      */

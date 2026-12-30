@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="@{/}" aria-label="Back">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb">ADMIN · STAFF</span>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Staff</h1>
+            <p class="muted">Add new staff, update their details, or archive staff who have left.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/staff/new}">+ Add staff</a>
+    </div>
+
+    <p class="notice success" role="status" th:if="${message}" th:text="${message}">Added Anika Patel.</p>
+
+    <nav class="tabs" aria-label="Staff lists">
+        <a th:href="@{/admin/staff}" th:classappend="${!showingArchived} ? 'on'"
+           th:text="|Current (${activeCount})|">Current (12)</a>
+        <a th:href="@{/admin/staff(archived=true)}" th:classappend="${showingArchived} ? 'on'"
+           th:text="|Archived (${archivedCount})|">Archived (2)</a>
+    </nav>
+
+    <div class="table-scroll">
+        <table class="table">
+            <thead>
+            <tr><th>Name</th><th>Email</th><th>Position(s)</th><th>Supervisor(s)</th><th>Points</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${staff}">
+                <td th:text="${s.fullName}">Anika Patel</td>
+                <td class="muted-cell" th:text="${s.email}">apatel@mail.uc.edu</td>
+                <td th:text="${#strings.isEmpty(s.position2)} ? ${s.position1} : ${s.position1 + ', ' + s.position2}">Front Desk</td>
+                <td th:text="${#strings.isEmpty(s.supervisor2)} ? ${s.supervisor1} : ${s.supervisor1 + ', ' + s.supervisor2}">Dave Hernandez</td>
+                <td th:text="${s.currentPoints}">85</td>
+                <td><a th:href="@{/admin/staff/{id}/edit(id=${s.id})}">Edit</a></td>
+            </tr>
+            <tr th:if="${staff.isEmpty()}">
+                <td colspan="6" class="muted" th:text="${showingArchived} ? 'No archived staff.' : 'No current staff yet. Add someone to get started.'">No staff.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

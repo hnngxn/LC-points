@@ -25,7 +25,8 @@ class PointEntryEmailListenerTest {
             5,
             LocalDate.of(2026, 12, 3),
             LocalDate.of(2026, 12, 5),
-            "Reviewed details"
+            "Reviewed details",
+            ""
     );
 
     @Test
@@ -71,7 +72,7 @@ class PointEntryEmailListenerTest {
                 EVENT.entryId(), EVENT.submitterName(), "", EVENT.supervisorName(),
                 EVENT.supervisorEmail(), EVENT.staffName(), EVENT.eventName(),
                 EVENT.eventType(), EVENT.pointsApplied(), EVENT.eventDate(),
-                EVENT.submittedDate(), EVENT.comments()
+                EVENT.submittedDate(), EVENT.comments(), ""
         ));
 
         var captor = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);

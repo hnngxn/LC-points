@@ -2,7 +2,7 @@ package com.group3.learningcommonsproject.service;
 
 import java.time.LocalDate;
 
-/** Details needed to notify both people about a saved point entry. */
+/** Details needed to notify the submitter, the staff member and their supervisor about a saved point entry. */
 public record PointEntrySubmitted(
         Long entryId,
         String submitterName,
@@ -15,6 +15,7 @@ public record PointEntrySubmitted(
         int pointsApplied,
         LocalDate eventDate,
         LocalDate submittedDate,
-        String comments
+        String comments,
+        String staffEmail
 ) {
 }

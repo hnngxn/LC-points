@@ -34,8 +34,10 @@ public class EligibilityDashboardController {
      * Creates the dashboard controller.
      *
      * @param staffInfoRepository repository used to load staff records
+     * @param programRepository repository used to load programs for the program filter
      */
-    public EligibilityDashboardController(StaffInfoRepository staffInfoRepository) {
+    public EligibilityDashboardController(StaffInfoRepository staffInfoRepository,
+                                          ProgramRepository programRepository) {
         this.staffInfoRepository = staffInfoRepository;
         this.programRepository = programRepository;
     }
@@ -57,7 +59,7 @@ public class EligibilityDashboardController {
                             @RequestParam(required = false) Long program,
                             Model model) {
 
-        List<DashboardRowDto> allStaff = staffInfoRepository.findAll().stream()
+        List<DashboardRowDto> allStaff = staffInfoRepository.findByActiveTrue(org.springframework.data.domain.Sort.unsorted()).stream()
                 .map(s -> new DashboardRowDto(s.getId(), s.getFullName(),
                         s.getPosition1(), s.getSupervisor1(),
                         s.getPosition2(), s.getSupervisor2(),

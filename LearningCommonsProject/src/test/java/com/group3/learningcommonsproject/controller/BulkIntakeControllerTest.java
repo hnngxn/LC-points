@@ -42,7 +42,7 @@ class BulkIntakeControllerTest {
         StaffInfo alice = staffMember("Alice Example", "Tutor", "Desk", peerProgram);
         StaffInfo alex = staffMember("Alex Other", "Peer Mentor", "Tutor", peerProgram);
         StaffInfo alina = staffMember("Alina Example", "Tutor", null, deskProgram);
-        when(staff.findAll(any(Sort.class))).thenReturn(List.of(alice, alex, alina));
+        when(staff.findByActiveTrue(any(Sort.class))).thenReturn(List.of(alice, alex, alina));
         when(programs.findAll(any(Sort.class))).thenReturn(List.of(peerProgram, deskProgram));
         PointEvent event = new PointEvent();
         when(pointEvents.findByActiveTrue(any(Sort.class))).thenReturn(List.of(event));
@@ -59,7 +59,7 @@ class BulkIntakeControllerTest {
         assertEquals("Tutor", model.get("position"));
         assertEquals(" al ", model.get("name"));
         assertEquals(List.of(), model.get("selectedIds"));
-        verify(staff).findAll(Sort.by("fullName"));
+        verify(staff).findByActiveTrue(Sort.by("fullName"));
         verify(programs).findAll(Sort.by("programName"));
         verify(pointEvents).findByActiveTrue(Sort.by("eventType", "eventName"));
     }
@@ -92,7 +92,7 @@ class BulkIntakeControllerTest {
         when(bulkIntakeService.submitForAll(
                 staffIds, 3L, 5, eventDate, "details", "Reviewer"
         )).thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid selection"));
-        when(staff.findAll(any(Sort.class))).thenReturn(List.of());
+        when(staff.findByActiveTrue(any(Sort.class))).thenReturn(List.of());
         when(programs.findAll(any(Sort.class))).thenReturn(List.of());
         when(pointEvents.findByActiveTrue(any(Sort.class))).thenReturn(List.of());
         ExtendedModelMap model = new ExtendedModelMap();

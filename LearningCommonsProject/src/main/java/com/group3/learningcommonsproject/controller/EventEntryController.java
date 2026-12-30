@@ -294,7 +294,7 @@ public class EventEntryController {
     private void loadOptions(Model model) {
         model.addAttribute(
                 "staffMembers",
-                staff.findAll(Sort.by("fullName", "id"))
+                staff.findByActiveTrue(Sort.by("fullName", "id"))
         );
         model.addAttribute(
                 "pointEvents",

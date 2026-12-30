@@ -57,4 +57,24 @@ public class StaffInfo {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified = false;
 
+    /** False once the staff member is archived; archived staff are hidden from lists. */
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
+    /** Email for Supervisor_1, used for point entry notifications. */
+    @Column(name = "supervisor1_email")
+    private String supervisor1Email;
+
+    /** Email for Supervisor_2, used for point entry notifications. */
+    @Column(name = "supervisor2_email")
+    private String supervisor2Email;
+
+    /** Program for the main position (also kept in the programs set for filtering). */
+    @Column(name = "program1_id")
+    private Long program1Id;
+
+    /** Program for the second position, if any. */
+    @Column(name = "program2_id")
+    private Long program2Id;
+
 }

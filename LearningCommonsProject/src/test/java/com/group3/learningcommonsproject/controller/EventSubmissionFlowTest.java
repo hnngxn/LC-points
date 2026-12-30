@@ -222,7 +222,7 @@ class EventSubmissionFlowTest {
     }
 
     @Test
-    void successfulSubmissionNotifiesSubmitterAndAssignedSupervisor() throws Exception {
+    void successfulSubmissionNotifiesSubmitterStaffMemberAndSupervisor() throws Exception {
         mvc.perform(review()).andExpect(status().isOk());
         var draft = draft();
 
@@ -234,11 +234,15 @@ class EventSubmissionFlowTest {
         Long entryId = logs.findAll().get(0).getId();
         var captor = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
         org.mockito.Mockito.verify(mailSender,
-                org.mockito.Mockito.timeout(2_000).times(2)).send(captor.capture());
+                org.mockito.Mockito.timeout(2_000).times(3)).send(captor.capture());
         assertThat(captor.getAllValues())
                 .anySatisfy(message -> {
                     assertThat(message.getTo()).containsExactly("reviewer@example.test");
                     assertThat(message.getText()).contains("successfully submitted and received");
+                })
+                .anySatisfy(message -> {
+                    assertThat(message.getTo()).containsExactly("submission@example.test");
+                    assertThat(message.getText()).contains("A point entry was recorded for you");
                 })
                 .anySatisfy(message -> {
                     assertThat(message.getTo()).containsExactly("supervisor@example.test");
@@ -266,7 +270,7 @@ class EventSubmissionFlowTest {
 
         assertThat(logs.count()).isEqualTo(1);
         org.mockito.Mockito.verify(mailSender,
-                org.mockito.Mockito.timeout(2_000).times(2))
+                        org.mockito.Mockito.timeout(2_000).times(3))
                 .send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
     }
 
@@ -283,7 +287,7 @@ class EventSubmissionFlowTest {
         return post("/entries/review").session(session)
                 .param("staffId", person.getId().toString())
                 .param("pointEventId", event.getId().toString())
-                .param("points", "5").param("eventDate", "2026-11-23")
+                .param("points", "5").param("eventDate", java.time.LocalDate.now().toString())
                 .param("comments", " Reviewed details ").param("enteredBy", " Reviewer ");
     }
 
