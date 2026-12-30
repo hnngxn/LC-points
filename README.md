@@ -1,24 +1,15 @@
-# Integration rehearsal branch
+# LC Points
 
-**Latest update (December 1):** live reversal and reset pages, 117 passing tests,
-Javadoc and current PR structure are in the [final feature review](docs/saurav-final-review.md).
-The [training guide](docs/training-guide.md) and [process sheet](docs/process-sheet.md)
-now use the verified button names and screenshots.
+A staff points system for the UC Learning Commons. It tracks bonus and infraction points, staff eligibility, and semester resets, and replaces the old Access system.
 
-This branch combines staff, programs, and point workflows for team review.
-Use a **fresh disposable database**; its proposed migration sequence is not an
-upgrade for existing feature-branch databases. Start with the
-[integration review guide](docs/staff-points-integration-review.md) for source
-PRs, migration conflicts, test commands, and remaining team decisions.
+**Pilot version (December 30, 2026):** staff add/edit/archive page, automatic archiving on semester reset, and confirmation emails to the submitter, staff member and supervisor. 136 passing tests.
 
-Java 17 build/test: run `JAVA_HOME=$(/usr/libexec/java_home -v 17) bash mvnw -B clean verify`
-inside `LearningCommonsProject`. Tests use isolated H2; MySQL verification is
-documented in the guide. The point-entry UI starts at `/entries/new` after the
-app is configured against an explicitly prepared disposable MySQL database.
+The setup steps are under **Getting Started** below. The app needs a MySQL database and these settings on the server: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_BASE_URL`.
 
----
+Never commit passwords or real staff details to this repo.
 
-## For Code Reviewers (start here)
+
+## Setup
 
 **Getting Started**
 * To setup the MySQL, you'll have to go to the command line and run 'mvnw flyway:migrate' to migrate the database to your devices/servers.
@@ -27,19 +18,13 @@ app is configured against an explicitly prepared disposable MySQL database.
 	* `DB_PASSWORD`: your MySQL password (required unless it's blank)
 	* `DB_URL`: only if your MySQL isn't on port 3307, e.g. `jdbc:mysql://localhost:3306/LearningCommonsDB?createDatabaseIfNotExist=true`
 	* `DB_USERNAME`: only if you don't use `root`
+	* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`: email settings. Required, or the app won't start. For local testing, `SMTP_HOST=localhost` and `MAIL_FROM=test@test.com` are enough (emails just won't send).
+	* `APP_BASE_URL`: the app's web address, used for links in emails
 * Starting the app also runs any pending Flyway migrations automatically, so `flyway:migrate` is optional.
-* To run the unit tests without a database: `./mvnw test -Dtest=PointEventServiceTest` (from the `LearningCommonsProject` folder).
+* To run the unit tests without a database: `./mvnw test` (from the `LearningCommonsProject` folder).
 * If you run the application by pressing the green arrow in IntelliJ, it should run the new point app and you will be able to add points to the staff.
 * If you want to test the application before you add all of the data to the tables, then you just need to run the app and add a test user to soak up all of the points so you can test whatever is needed.
 
-**Code Review Access**
-* Code reviewers have been added as collaborators. Accept the invite from your email or GitHub notifications first.
-* To review:
-	1. Clone the repo: git clone https://github.com/hnngxn/Learning-Commons-App-Dev.git
-	2. Create your own branch from `main`, for example: review/your-name
-	3. Commit and push your changes to that branch
-	4. Open a pull request into `main` and add your comments there
-* Please do not push directly to `main`.
 
 ---
 
@@ -151,11 +136,6 @@ The user begins by selecting a staff member and choosing whether to record a bon
 **6. Class Diagram**
 
 <img width="3144" height="4108" alt="LC UML DIagram" src="https://github.com/user-attachments/assets/15003a8d-75c4-4e48-a466-6a7a31996ba6" />
-
-* UML-based class diagram. 
-
-* Class Diagram Description: One or two lines for each class to describe use of interfaces, classes and resources, interfaces, etc. Don't worry about putting more than a few words for each class; this does not need to be thorough. 
-You need to submit both a document file and a link to this .md file on your GitHub repo.
 
 
 **7. Architecture and components of your application (Diagram)**
