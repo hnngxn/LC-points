@@ -28,7 +28,7 @@ public class SemesterResetPageService {
      * @param entries reset audit rows
      */
     public SemesterResetPageService(StaffInfoRepository staff, SemesterPointResetRepository resets,
-            SemesterPointResetEntryRepository entries) {
+                                    SemesterPointResetEntryRepository entries) {
         this.staff = staff;
         this.resets = resets;
         this.entries = entries;
@@ -36,7 +36,7 @@ public class SemesterResetPageService {
 
     /** @return full roster, including programs and both positions, sorted by name then ID */
     public List<RosterRow> roster() {
-        return staff.findAll(Sort.by("fullName", "id")).stream().map(person -> {
+        return staff.findByActiveTrue(Sort.by("fullName", "id")).stream().map(person -> {
             List<String> positions = java.util.stream.Stream.of(person.getPosition1(), person.getPosition2())
                     .filter(value -> value != null && !value.isBlank()).distinct().toList();
             var programs = person.getPrograms().stream()
@@ -99,7 +99,7 @@ public class SemesterResetPageService {
      * @param currentPoints current balance, possibly unrecorded
      */
     public record RosterRow(Long id, String fullName, List<String> positions, List<String> programs,
-            Set<Long> programIds, Integer currentPoints) { }
+                            Set<Long> programIds, Integer currentPoints) { }
 
     /**
      * Persisted reset header and employee audit rows.

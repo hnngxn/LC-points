@@ -51,7 +51,7 @@ public class BulkIntakeService {
 
         var uniqueIds = new LinkedHashSet<>(staffIds);
         for (Long staffId : uniqueIds) {
-            var request = new EventSubmissionRequest(staffId, pointEventId, points, eventDate, comments, enteredBy);
+            var request = new EventSubmissionRequest(staffId, pointEventId, points, eventDate, comments, enteredBy, null);
             submissionService.submit(request, UUID.randomUUID().toString());
         }
         return uniqueIds.size();

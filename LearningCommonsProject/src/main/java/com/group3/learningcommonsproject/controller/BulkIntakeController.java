@@ -96,7 +96,7 @@ public class BulkIntakeController {
     }
 
     private void loadOptions(Model model, Long program, String position, String name) {
-        List<StaffInfo> allStaff = staffInfoRepository.findAll(Sort.by("fullName"));
+        List<StaffInfo> allStaff = staffInfoRepository.findByActiveTrue(Sort.by("fullName"));
 
         List<String> positions = allStaff.stream()
                 .flatMap(s -> Stream.of(s.getPosition1(), s.getPosition2()))

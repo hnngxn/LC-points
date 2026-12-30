@@ -97,7 +97,7 @@ class StaffPointsIntegrationTest {
         MockHttpSession session = new MockHttpSession();
         mvc.perform(post("/entries/review").session(session)
                         .param("staffId", id.toString()).param("pointEventId", event.getId().toString())
-                        .param("points", "60").param("eventDate", "2026-11-23")
+                        .param("points", "60").param("eventDate", java.time.LocalDate.now().toString())
                         .param("comments", "Integrated review").param("enteredBy", "Reviewer"))
                 .andExpect(status().isOk()).andExpect(model().attribute("projectedBalance", 125));
         var draft = (EventEntryController.SubmissionDraft) session.getAttribute("submissionDraft");

@@ -36,6 +36,12 @@ public class PointEntryEmailListener {
     public void onPointEntrySubmitted(PointEntrySubmitted event) {
         send(event, event.submitterEmail(), "submitter", "Submission received — #"
                 + event.entryId(), submitterMessage(event));
+        boolean staffIsSubmitter = event.staffEmail() != null
+                && event.staffEmail().equalsIgnoreCase(event.submitterEmail());
+        if (!staffIsSubmitter) {
+            send(event, event.staffEmail(), "staff member", "Point entry recorded: "
+                    + event.eventName(), staffMessage(event));
+        }
         if (event.supervisorEmail() == null || event.supervisorEmail().isBlank()) {
             log.warn("Entry #{} saved, but no unique supervisor email was found for assignment '{}'",
                     event.entryId(), event.supervisorName());
@@ -97,11 +103,33 @@ public class PointEntryEmailListener {
         );
     }
 
+    private String staffMessage(PointEntrySubmitted event) {
+        return """
+                Hello %s,
+
+                A point entry was recorded for you.
+
+                Event: %s (%s)
+                Points applied: %+d
+                Event date: %s
+                Details: %s
+
+                If you think this is a mistake, please contact your supervisor.
+                """.formatted(
+                event.staffName(),
+                event.eventName(),
+                event.eventType(),
+                event.pointsApplied(),
+                event.eventDate(),
+                event.comments().isBlank() ? "None provided" : event.comments()
+        );
+    }
+
     private String supervisorMessage(PointEntrySubmitted event) {
         String reviewLink = publicBaseUrl == null || publicBaseUrl.isBlank()
                 ? ""
                 : "\nReview this entry: " + publicBaseUrl.replaceAll("/+$", "")
-                        + "/entries/" + event.entryId() + "\n";
+                + "/entries/" + event.entryId() + "\n";
         return """
                 Hello %s,
 

@@ -1,5 +1,6 @@
 package com.group3.learningcommonsproject.controller;
 
+import com.group3.learningcommonsproject.service.StaffAdminService;
 import com.group3.learningcommonsproject.dto.SemesterPointResetRequest.SemesterTerm;
 import com.group3.learningcommonsproject.dto.SemesterResetForm;
 import com.group3.learningcommonsproject.repository.ProgramRepository;
@@ -21,17 +22,20 @@ public class SemesterResetPageController {
     private final SemesterResetPageService pages;
     private final SemesterPointResetService resets;
     private final ProgramRepository programs;
+    private final StaffAdminService staffAdmin;
 
     /**
      * @param pages read-only form and receipt snapshots
      * @param resets transactional reset operation
      * @param programs filter options
+     * @param staffAdmin archives staff marked not continuing
      */
     public SemesterResetPageController(SemesterResetPageService pages, SemesterPointResetService resets,
-            ProgramRepository programs) {
+                                       ProgramRepository programs, StaffAdminService staffAdmin) {
         this.pages = pages;
         this.resets = resets;
         this.programs = programs;
+        this.staffAdmin = staffAdmin;
     }
 
     /**
@@ -66,8 +70,8 @@ public class SemesterResetPageController {
      */
     @PostMapping
     public String reset(@ModelAttribute("resetForm") SemesterResetForm form, BindingResult binding,
-            @RequestParam(defaultValue = "false") boolean confirmed, Model model,
-            HttpServletResponse response) {
+                        @RequestParam(defaultValue = "false") boolean confirmed, Model model,
+                        HttpServletResponse response) {
         try {
             if (binding.hasErrors()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a valid semester, year and staff status.");
@@ -76,6 +80,7 @@ public class SemesterResetPageController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Review the roster and confirm the reset before saving.");
             }
             var saved = resets.reset(form.toRequest());
+            staffAdmin.archiveAll(form.notContinuingIds());
             return "redirect:/admin/reset/" + saved.resetId();
         } catch (ResponseStatusException error) {
             response.setStatus(error.getStatusCode().value());

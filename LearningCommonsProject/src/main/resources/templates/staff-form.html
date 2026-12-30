@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${staffId == null} ? 'Add staff | LC Points' : 'Edit staff | LC Points'">Add staff | LC Points</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/points-admin.css}">
+</head>
+<body class="points-admin">
+<header class="topbar">
+    <a class="back" th:href="${from == 'reset'} ? @{/admin/reset} : @{/admin/staff}" aria-label="Back">‹</a>
+    <span class="brand"><b>Learning</b> Commons</span>
+    <span class="crumb" th:text="${staffId == null} ? 'ADMIN · ADD STAFF' : 'ADMIN · EDIT STAFF'">ADMIN · ADD STAFF</span>
+</header>
+
+<main class="page">
+    <h1 th:text="${staffId == null} ? 'Add staff' : 'Edit staff'">Add staff</h1>
+    <p class="muted" th:if="${staffId == null}">New staff start with 65 points, returning staff with 70.</p>
+    <p class="muted" th:unless="${staffId == null}">Points don't change here. Use a new entry or a reversal for that.</p>
+
+    <p class="notice error" role="alert" th:if="${error}" th:text="${error}">Email is required.</p>
+
+    <form class="form" method="post" th:object="${form}"
+          th:action="${staffId == null} ? @{/admin/staff} : @{/admin/staff/{id}(id=${staffId})}">
+        <input type="hidden" name="from" th:if="${from != null}" th:value="${from}">
+
+        <label class="field">
+            <span>Full name <em>· required</em></span>
+            <input type="text" th:field="*{fullName}" maxlength="255" required>
+        </label>
+        <label class="field">
+            <span>Email <em>· required</em></span>
+            <input type="email" th:field="*{email}" maxlength="255" required>
+        </label>
+
+        <p class="form-section">Position</p>
+        <div class="row">
+            <label class="field">
+                <span>Position <em>· required</em></span>
+                <input type="text" th:field="*{position1}" maxlength="255" required>
+            </label>
+            <label class="field">
+                <span>Supervisor <em>· required</em></span>
+                <input type="text" th:field="*{supervisor1}" maxlength="255" required>
+            </label>
+        </div>
+        <label class="field">
+            <span>Supervisor email</span>
+            <input type="email" th:field="*{supervisor1Email}" maxlength="255">
+        </label>
+        <label class="field">
+            <span>Program <em>· required</em></span>
+            <select th:field="*{program1Id}" required>
+                <option value="">Choose a program</option>
+                <option th:each="p : ${programs}" th:value="${p.id}" th:text="${p.programName}">Peer Tutoring</option>
+            </select>
+        </label>
+
+        <p class="form-section">Second position (if applicable)</p>
+        <div class="row">
+            <label class="field">
+                <span>Position</span>
+                <input type="text" th:field="*{position2}" maxlength="255">
+            </label>
+            <label class="field">
+                <span>Supervisor</span>
+                <input type="text" th:field="*{supervisor2}" maxlength="255">
+            </label>
+        </div>
+        <label class="field">
+            <span>Supervisor email</span>
+            <input type="email" th:field="*{supervisor2Email}" maxlength="255">
+        </label>
+        <label class="field">
+            <span>Program</span>
+            <select th:field="*{program2Id}">
+                <option value="">None</option>
+                <option th:each="p : ${programs}" th:value="${p.id}" th:text="${p.programName}">Academic Coaching</option>
+            </select>
+        </label>
+
+        <fieldset class="field plain-fieldset" th:if="${staffId == null}">
+            <legend>Starting points</legend>
+            <div class="radios">
+                <label class="check"><input type="radio" th:field="*{startingStatus}" value="NEW"> New hire (65)</label>
+                <label class="check"><input type="radio" th:field="*{startingStatus}" value="RETURNING"> Returning (70)</label>
+            </div>
+        </fieldset>
+
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="${from == 'reset'} ? @{/admin/reset} : @{/admin/staff}">Cancel</a>
+            <button class="btn btn-primary" type="submit" th:text="${staffId == null} ? 'Add staff' : 'Save changes'">Add staff</button>
+        </div>
+    </form>
+
+    <section class="danger-zone" th:if="${staffId != null and active}">
+        <div>
+            <h2>Archive this staff member</h2>
+            <p class="muted">They'll be hidden from entries, bulk intake, the dashboard and semester reset. Their point history is kept, and you can restore them later.</p>
+        </div>
+        <form method="post" th:action="@{/admin/staff/{id}/archive(id=${staffId})}"
+              onsubmit="return confirm('Archive this staff member? You can restore them later from the Archived tab.');">
+            <button class="btn btn-danger" type="submit">Archive</button>
+        </form>
+    </section>
+
+    <section class="danger-zone" th:if="${staffId != null and !active}">
+        <div>
+            <h2>This staff member is archived</h2>
+            <p class="muted">Restore them to show them in lists again.</p>
+        </div>
+        <form method="post" th:action="@{/admin/staff/{id}/restore(id=${staffId})}">
+            <button class="btn btn-secondary" type="submit">Restore</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

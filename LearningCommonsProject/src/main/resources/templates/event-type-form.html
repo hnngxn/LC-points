@@ -56,7 +56,8 @@
 
         <!-- Edit mode only: deactivate instead of delete -->
         <label class="check" th:if="${form.id != null}">
-            <input type="checkbox" th:field="*{active}"> Active (uncheck to hide from entry dropdowns)
+            <input type="checkbox" class="switch" th:field="*{active}">
+            <span>Active <span class="muted">(turn off to hide from entry dropdowns)</span></span>
         </label>
 
         <div class="actions">

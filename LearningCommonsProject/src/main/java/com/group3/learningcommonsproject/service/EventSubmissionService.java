@@ -168,12 +168,17 @@ public class EventSubmissionService {
                 ? List.<StaffInfo>of()
                 : staff.findByFullNameIgnoreCase(supervisorName);
 
-        String supervisorEmail = supervisorMatches.size() == 1
+        String lookedUpSupervisorEmail = supervisorMatches.size() == 1
                 && supervisorMatches.get(0).isEmailVerified()
                 && supervisorMatches.get(0).getEmail() != null
                 && !supervisorMatches.get(0).getEmail().isBlank()
                 ? supervisorMatches.get(0).getEmail().strip()
                 : null;
+        // Prefer the supervisor email typed on the staff page; fall back to the name lookup.
+        String supervisorEmail = employee.getSupervisor1Email() != null
+                && !employee.getSupervisor1Email().isBlank()
+                ? employee.getSupervisor1Email().strip()
+                : lookedUpSupervisorEmail;
 
         events.publishEvent(new PointEntrySubmitted(
                 saved.getId(),
@@ -187,7 +192,8 @@ public class EventSubmissionService {
                 applied,
                 request.eventDate(),
                 LocalDate.now(),
-                request.comments() == null ? "" : request.comments().strip()
+                request.comments() == null ? "" : request.comments().strip(),
+                employee.getEmail()
         ));
 
         return saved.getId();
